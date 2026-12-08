@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apurva Uchil · Data Analyst &amp; Consumer Insights Analyst</title>
+<meta name="claude:search" content="Personal portfolio website for a data analyst and consumer insights analyst. Shows skills, work experience, education, certifications and a work sample in retail measurement and shopper research, with an animated 3D background of charts, data points and shopping shapes. Also known as a resume site, CV page or professional profile.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -41,6 +42,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .bg::after{right:-24vmax;bottom:-24vmax;background:radial-gradient(circle,color-mix(in srgb,var(--hi) 18%,transparent) 0%,transparent 65%);animation:glow 36s ease-in-out infinite alternate-reverse}
 .bg i.dots{position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--accent) 35%,transparent) 1px,transparent 1.5px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at 50% 15%,#000 0%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 15%,#000 0%,transparent 72%)}
 @keyframes glow{from{transform:translate(0,0) scale(1)}to{transform:translate(7vmax,5vmax) scale(1.18)}}
+.bg canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1;opacity:.5}
+.bg.gl span{display:none}
 @media (prefers-reduced-motion:reduce){.bg span,.bg::before,.bg::after{animation:none}}
 .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 1.25rem}
 header.top{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0}
@@ -311,6 +314,166 @@ var CONTACT = { email: "apurvauchil@hotmail.com", linkedin: "https://www.linkedi
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("theme", next); } catch(e) {}
   });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  if (typeof THREE === 'undefined') return;
+  var bg = document.querySelector('.bg');
+  if (!bg) return;
+  var canvas = document.createElement('canvas');
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true }); } catch (e) { return; }
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  bg.appendChild(canvas);
+  bg.classList.add('gl');
+
+  var reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.z = 16;
+  scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.55);
+  sun.position.set(4, 6, 8);
+  scene.add(sun);
+
+  function mat() { return new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.7, roughness: 0.6, metalness: 0 }); }
+  var mMain = mat(), mSoft = mat(), mGold = mat();
+  var mLine = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.45 });
+
+  var seed = 11;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  var items = [];
+  function add(g, fx, fy, z, size, spin, tilt) {
+    scene.add(g);
+    items.push({ g: g, fx: fx, fy: fy, z: z, size: size, spin: spin, tilt: tilt, phase: rnd() * 6.28 });
+  }
+
+  // Bar chart
+  var bars = new THREE.Group();
+  [1.2, 2.2, 1.6, 2.9, 2.0].forEach(function (h, i) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(0.7, h, 0.7), i === 3 ? mGold : mMain);
+    m.position.set((i - 2) * 1.0, h / 2 - 1.5, 0);
+    bars.add(m);
+  });
+  var plate = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.12, 1.4), mSoft);
+  plate.position.y = -1.56;
+  bars.add(plate);
+  add(bars, 0.78, -0.7, 0, 1, 0.22, 0.25);
+
+  // Data-point network
+  var net = new THREE.Group();
+  var pts = [];
+  for (var i = 0; i < 16; i++) {
+    var p = new THREE.Vector3((rnd() - 0.5) * 4, (rnd() - 0.5) * 3, (rnd() - 0.5) * 3);
+    pts.push(p);
+    var s = new THREE.Mesh(new THREE.SphereGeometry(0.14 + rnd() * 0.1, 16, 12), i % 5 === 0 ? mGold : mMain);
+    s.position.copy(p);
+    net.add(s);
+  }
+  var lp = [];
+  for (var a = 0; a < pts.length; a++) {
+    for (var b = a + 1; b < pts.length; b++) {
+      if (pts[a].distanceTo(pts[b]) < 1.9) lp.push(pts[a].x, pts[a].y, pts[a].z, pts[b].x, pts[b].y, pts[b].z);
+    }
+  }
+  var lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+  net.add(new THREE.LineSegments(lg, mLine));
+  add(net, -0.8, 0.65, -1, 1, 0.18, 0.1);
+
+  // Pie chart
+  var pie = new THREE.Group();
+  pie.add(new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 48, 1, false, 0, Math.PI * 1.35), mMain));
+  var slice = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 48, 1, false, Math.PI * 1.35, Math.PI * 0.65), mGold);
+  var mid = Math.PI * 1.675;
+  slice.position.set(Math.sin(mid) * 0.2, 0, Math.cos(mid) * 0.2);
+  pie.add(slice);
+  add(pie, 0.76, 0.5, -0.5, 1, 0.3, 1.0);
+
+  // Data cube
+  var cube = new THREE.Group();
+  cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2, 2, 2)), mLine));
+  cube.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), mSoft));
+  add(cube, -0.74, -0.66, 0, 1, 0.3, 0.4);
+
+  // Database stack
+  var db = new THREE.Group();
+  for (var d = 0; d < 3; d++) {
+    var c = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.45, 40), d === 1 ? mSoft : mMain);
+    c.position.y = d * 0.6 - 0.6;
+    db.add(c);
+  }
+  add(db, 0.4, -0.95, -1, 0.9, 0.2, 0.35);
+
+  // Shopping bag
+  var bag = new THREE.Group();
+  bag.add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 2, 0.7), mMain));
+  var handle = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.07, 12, 24, Math.PI), mSoft);
+  handle.position.y = 1.0;
+  bag.add(handle);
+  add(bag, -0.92, 0.0, -0.5, 0.9, 0.25, 0.15);
+
+  // Ring
+  add(new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.12, 16, 60), mGold), 0.94, -0.02, -1, 0.9, 0.35, 0.9);
+
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function recolor() {
+    var accent = new THREE.Color(css('--accent') || '#0d7377');
+    var base = new THREE.Color(css('--bg') || '#f7fbfb');
+    var ink = new THREE.Color(css('--ink') || '#10292b');
+    mMain.color.copy(accent).lerp(base, 0.3);
+    mSoft.color.copy(accent).lerp(base, 0.62);
+    mGold.color.copy(accent).lerp(ink, 0.3);
+    mLine.color.copy(accent);
+    if (reduce) draw(0);
+  }
+
+  var halfW = 8, halfH = 6.6;
+  function layout() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    halfH = Math.tan(Math.PI / 8) * camera.position.z;
+    halfW = halfH * camera.aspect;
+    var k = camera.aspect < 1 ? 0.34 : 0.5;
+    items.forEach(function (it) { it.g.scale.setScalar(it.size * k); });
+    if (reduce) draw(0);
+  }
+
+  var px = 0, py = 0;
+  window.addEventListener('pointermove', function (e) {
+    px = e.clientX / window.innerWidth - 0.5;
+    py = e.clientY / window.innerHeight - 0.5;
+  }, { passive: true });
+
+  function draw(t) {
+    var sc = window.scrollY * 0.0016;
+    camera.position.x += (px * 1.6 - camera.position.x) * 0.05;
+    camera.position.y += (-py * 1.0 - camera.position.y) * 0.05;
+    camera.lookAt(0, 0, 0);
+    items.forEach(function (it) {
+      var g = it.g;
+      g.position.set(it.fx * halfW, it.fy * halfH + Math.sin(t * 0.5 + it.phase) * 0.35, it.z);
+      g.rotation.x = it.tilt + Math.sin(t * 0.3 + it.phase) * 0.15;
+      g.rotation.y = t * it.spin + sc + it.phase;
+    });
+    renderer.render(scene, camera);
+  }
+  function loop(ms) { draw(ms / 1000); requestAnimationFrame(loop); }
+
+  window.addEventListener('resize', layout);
+  var tb = document.getElementById('theme');
+  if (tb) tb.addEventListener('click', function () { setTimeout(recolor, 0); });
+  try { window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', recolor); } catch (e) {}
+
+  recolor();
+  layout();
+  if (reduce) draw(0); else requestAnimationFrame(loop);
 })();
 </script>
 </body>
