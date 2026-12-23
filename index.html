@@ -49,6 +49,49 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 @keyframes wordIn{to{opacity:1;transform:none}}
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0ms)}
 .js .rv.in{opacity:1;transform:none}
+.facts dt{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.portrait{position:relative}
+.portrait::before{content:"";position:absolute;inset:-10px -10px 3.2rem -10px;z-index:-1;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));opacity:.4;filter:blur(16px)}
+.bg .frame{position:absolute;left:var(--x);top:var(--y);width:min(var(--w),30vw);aspect-ratio:16/9;border:1.5px solid var(--accent);border-radius:10px;opacity:.28;transform:rotate(var(--r));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%)}
+.bg .frame.alt{border-color:var(--accent2);background:linear-gradient(135deg,color-mix(in srgb,var(--accent2) 10%,transparent),transparent 60%)}
+.bg .frame::before{content:"";position:absolute;left:50%;top:44%;translate:-35% -50%;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent var(--accent)}
+.bg .frame.alt::before{border-left-color:var(--accent2)}
+.bg .scrub{position:absolute;left:8%;right:8%;bottom:10%;height:2px;border-radius:2px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.bg .scrub b{position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--accent)}
+.bg .frame.alt .scrub{background:color-mix(in srgb,var(--accent2) 35%,transparent)}
+.bg .frame.alt .scrub b{background:var(--accent2)}
+.bg .film{position:absolute;top:-40px;bottom:-40px;width:34px;color:var(--accent);opacity:.2;border-left:2px solid currentColor;border-right:2px solid currentColor;background:repeating-linear-gradient(to bottom,currentColor 0 12px,transparent 12px 28px) 4px 0/8px 100% no-repeat,repeating-linear-gradient(to bottom,currentColor 0 12px,transparent 12px 28px) calc(100% - 4px) 0/8px 100% no-repeat}
+.bg .film-l{left:1.2vw}
+.bg .film-r{right:1.2vw;color:var(--accent2)}
+@media (max-width:1250px){.bg .film{display:none}}
+.bg .scan{position:absolute;left:0;right:0;top:-140px;height:140px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--accent2) 14%,transparent),transparent)}
+.bg .spark{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);fill:var(--accent2);opacity:.35}
+.bg .spark.t{fill:var(--accent)}
+@keyframes frameDrift{from{translate:0 0}to{translate:14px -22px}}
+@keyframes scrubMove{from{left:0}to{left:calc(100% - 7px)}}
+@keyframes filmUp{from{background-position:4px 0,calc(100% - 4px) 0}to{background-position:4px 28px,calc(100% - 4px) 28px}}
+@keyframes filmDown{from{background-position:4px 28px,calc(100% - 4px) 28px}to{background-position:4px 0,calc(100% - 4px) 0}}
+@keyframes scanMove{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 140px))}}
+@keyframes twinkle{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.5;transform:scale(1.1)}}
+@media (prefers-reduced-motion:no-preference){.bg .frame{animation:frameDrift var(--d) ease-in-out infinite alternate}.bg .scrub b{animation:scrubMove 6s ease-in-out infinite alternate}.bg .film-l{animation:filmUp 3s linear infinite}.bg .film-r{animation:filmDown 3s linear infinite}.bg .scan{animation:scanMove 11s linear infinite}.bg .spark{animation:twinkle 3.6s ease-in-out infinite}.bg .spark.t{animation-duration:4.4s;animation-delay:-1.2s}}
+.portrait{perspective:700px}
+.portrait img{transition:transform .2s ease-out}
+h2.s{position:relative}
+h2.s::after{content:"";display:block;width:56px;height:3px;margin-top:.4rem;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .8s ease .3s}
+.js h2.s:not(.in)::after{width:0}
+.stages li::after{transform:scaleX(0);transform-origin:left;transition:transform .5s ease}
+.stages li.on::after{transform:scaleX(1);background:var(--accent)}
+.js .role.rv:not(.in){transform:translateX(-24px)}
+.js .facts>div.rv:not(.in){transform:translateY(12px) scale(.9)}
+.js .chips li.rv{transition:opacity .6s ease,transform .6s ease,translate .2s ease,box-shadow .2s ease}
+.chips li:hover{translate:0 -3px;box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
+.js .role.rv{transition:opacity .6s ease,transform .6s ease,translate .25s ease}
+.role:hover{translate:6px 0}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes ripple{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 38%,transparent)}70%,100%{box-shadow:0 0 0 16px transparent}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:no-preference){.portrait{animation:bob 6s ease-in-out infinite}.portrait img{animation:ripple 3.2s ease-out infinite}.stages li.on::before{animation:pop .55s ease}}
+@media (prefers-reduced-motion:reduce){.stages li::after{transition:none}}
 .btn{transition:transform .2s ease,box-shadow .2s ease}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
 @media (prefers-reduced-motion:reduce){.bg span,.bg::before,.bg::after{animation:none}}
